@@ -47,8 +47,9 @@ class HealthControllerTest {
     }
 
     @Test
-    void unfinishedRouteIsAbsent(@Autowired MockMvc mvc) throws Exception {
-        mvc.perform(get("/api/state")).andExpect(status().isNotFound());
+    void unknownRouteIsAbsent(@Autowired MockMvc mvc) throws Exception {
+        mvc.perform(get("/api/unknown")).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
     }
 
     @Test

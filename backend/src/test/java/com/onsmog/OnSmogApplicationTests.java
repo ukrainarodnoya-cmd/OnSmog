@@ -48,7 +48,8 @@ class OnSmogApplicationTests {
         assertThat(simulation).isEqualTo(new SimulationProperties(1000, 600, 42, false));
         assertThat(ml).isEqualTo(new MlProperties(PredictorMode.THRESHOLD,
                 "classpath:models/model.onnx", "classpath:models/model_metadata.json"));
-        assertThat(cors.allowedOrigins()).containsExactly("http://localhost:3000", "http://localhost:5173");
+        assertThat(cors.allowedOrigins()).containsExactly("http://localhost:3000", "http://localhost:5173",
+                "http://127.0.0.1:3000", "http://127.0.0.1:5173");
     }
 
     @Test
