@@ -1,0 +1,41 @@
+server:
+  port: 8000
+spring:
+  application:
+    name: onsmog-backend
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    time-zone: UTC
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-null-for-primitives: true
+      fail-on-numbers-for-enums: true
+      accept-float-as-int: false
+    mapper:
+      allow-coercion-of-scalars: false
+onsmog:
+  simulation:
+    interval-ms: 1000
+    history-capacity: 600
+    random-seed: 42
+    auto-start: false
+  ml:
+    mode: threshold
+    model-path: classpath:models/model.onnx
+    metadata-path: classpath:models/model_metadata.json
+  cors:
+    allowed-origins:
+      - http://localhost:3000
+      - http://localhost:5173
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+logging:
+  level:
+    com.onsmog: INFO

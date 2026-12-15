@@ -1,0 +1,35 @@
+{
+  "running": true,
+  "scenario": "oxygen_deficiency",
+  "timestamp": "2026-01-10T06:45:21.123Z",
+  "sensors": {
+    "flue_temperature": 146.4,
+    "co_ppm": 846.5,
+    "oxygen_percent": 2.6,
+    "water_supply": 58.1,
+    "water_return": 45.2,
+    "temp_rate": -1.2,
+    "co_rate": 3.4
+  },
+  "ai": {
+    "state": "oxygen_deficient",
+    "confidence": 0.92,
+    "probabilities": {
+      "normal": 0.07,
+      "oxygen_deficient": 0.92,
+      "overheating": 0.01
+    }
+  },
+  "control": {
+    "fan_speed": 50.0,
+    "damper_position": 40.5,
+    "action": "hold"
+  },
+  "alerts": [
+    {
+      "timestamp": "2026-01-10T06:45:21.123Z",
+      "level": "warning",
+      "message": "Oxygen deficiency"
+    }
+  ]
+}
