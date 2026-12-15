@@ -1,0 +1,50 @@
+server:
+  port: 8000
+spring:
+  application:
+    name: onsmog-backend
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    time-zone: UTC
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-null-for-primitives: true
+      fail-on-numbers-for-enums: true
+      fail-on-trailing-tokens: true
+      accept-float-as-int: false
+    mapper:
+      allow-coercion-of-scalars: false
+onsmog:
+  simulation:
+    interval-ms: 1000
+    history-capacity: 600
+    random-seed: 42
+    auto-start: false
+  # Unitless UI gauges only. These values never enter sensor generation.
+  control:
+    normal: { fan-speed: 50, damper-position: 50 }
+    oxygen-deficient: { fan-speed: 75, damper-position: 65 }
+    overheating: { fan-speed: 25, damper-position: 35 }
+  ml:
+    mode: threshold
+    model-path: classpath:models/model.onnx
+    metadata-path: classpath:models/model_metadata.json
+  cors:
+    allowed-origins:
+      - http://localhost:3000
+      - http://localhost:5173
+      - http://127.0.0.1:3000
+      - http://127.0.0.1:5173
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+springdoc:
+  override-with-generic-response: false
+  swagger-ui:
+    path: /swagger-ui.html
+logging:
+  level:
+    com.onsmog: INFO

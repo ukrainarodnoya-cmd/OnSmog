@@ -1,0 +1,536 @@
+{
+  "info": {
+    "name": "OnSmog • Simulation API",
+    "description": "Stage 7. Controls are unitless display indicators without hardware effects. Alert IDs persist until resolution. A return_to_normal notification lasts one successful sample. Use the requests individually to observe transitions. Running the whole collection changes the shared simulation and clears its history at the end.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Returns HTTP 200\", () => pm.response.to.have.status(200));",
+          "pm.test(\"Returns JSON\", () => {",
+          "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+          "  pm.response.json();",
+          "});",
+          "const data = pm.response.json();",
+          "const samples = Array.isArray(data) ? data : (data.sensors ? [data] : []);",
+          "if (samples.length) pm.test(\"Display indicators and alert occurrences\", () => {",
+          "  for (const sample of samples) {",
+          "    const { control, alerts } = sample;",
+          "    pm.expect(control.fan_speed).to.be.within(0, 100);",
+          "    pm.expect(control.damper_position).to.be.within(0, 100);",
+          "    pm.expect(control.action).to.be.oneOf([\"hold\", \"show_oxygen_deficiency\", \"show_overheating\", \"return_to_normal\"]);",
+          "    pm.expect(alerts).to.be.an(\"array\");",
+          "    pm.expect(new Set(alerts.map(a => a.id)).size).to.equal(alerts.length);",
+          "    for (const a of alerts) {",
+          "      pm.expect(a).to.include.keys(\"id\", \"code\", \"timestamp\", \"level\", \"message\");",
+          "      pm.expect(a.level).to.be.oneOf([\"info\", \"warning\", \"critical\"]);",
+          "      pm.expect(a.timestamp).to.match(/Z$/);",
+          "    }",
+          "  }",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/health",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Predictor mode",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/system",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "system"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Runtime details",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/system?details=true",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "system"
+          ],
+          "query": [
+            {
+              "key": "details",
+              "value": "true"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Current state",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/state",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "state"
+          ]
+        },
+        "description": "Read the cached snapshot. Render alerts by id and level. A technical failure pauses sampling and preserves the last completed reading. See saved examples from the 300-step run."
+      },
+      "response": [
+        {
+          "name": "Normal",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/state",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "state"
+              ]
+            },
+            "description": "Read the cached snapshot. Render alerts by id and level. A technical failure pauses sampling and preserves the last completed reading. See saved examples from the 300-step run."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"running\": true,\n  \"timestamp\": \"2026-01-01T00:00:01Z\",\n  \"scenario\": \"normal\",\n  \"sensors\": {\n    \"flue_temperature\": 241.7128579732096,\n    \"co_ppm\": 104.59703974491394,\n    \"oxygen_percent\": 7.90501333631091,\n    \"water_supply\": 69.77860194272013,\n    \"water_return\": 55.042146645710915,\n    \"temp_rate\": 1.7128579732095943,\n    \"co_rate\": 4.597039744913943\n  },\n  \"ai\": {\n    \"state\": \"normal\",\n    \"confidence\": 1,\n    \"probabilities\": {\n      \"oxygen_deficient\": 0,\n      \"overheating\": 0,\n      \"normal\": 1\n    }\n  },\n  \"control\": {\n    \"fan_speed\": 50,\n    \"damper_position\": 50,\n    \"action\": \"hold\"\n  },\n  \"alerts\": []\n}"
+        },
+        {
+          "name": "Oxygen deficiency",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/state",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "state"
+              ]
+            },
+            "description": "Read the cached snapshot. Render alerts by id and level. A technical failure pauses sampling and preserves the last completed reading. See saved examples from the 300-step run."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"running\": true,\n  \"timestamp\": \"2026-01-01T00:01:05Z\",\n  \"scenario\": \"oxygen_deficiency\",\n  \"sensors\": {\n    \"flue_temperature\": 199.00537196184848,\n    \"co_ppm\": 579.1269728518602,\n    \"oxygen_percent\": 4.928244597641809,\n    \"water_supply\": 66.85472621796583,\n    \"water_return\": 53.40767629099624,\n    \"temp_rate\": -7.896225817890979,\n    \"co_rate\": 63.00939505850067\n  },\n  \"ai\": {\n    \"state\": \"oxygen_deficient\",\n    \"confidence\": 1,\n    \"probabilities\": {\n      \"oxygen_deficient\": 1,\n      \"overheating\": 0,\n      \"normal\": 0\n    }\n  },\n  \"control\": {\n    \"fan_speed\": 75,\n    \"damper_position\": 65,\n    \"action\": \"show_oxygen_deficiency\"\n  },\n  \"alerts\": [\n    {\n      \"timestamp\": \"2026-01-01T00:01:05Z\",\n      \"level\": \"warning\",\n      \"message\": \"Oxygen deficiency detected\",\n      \"id\": \"158f8aeb-976c-4a12-ab23-5420476889c4\",\n      \"code\": \"oxygen_deficiency_detected\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "Overheating",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/state",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "state"
+              ]
+            },
+            "description": "Read the cached snapshot. Render alerts by id and level. A technical failure pauses sampling and preserves the last completed reading. See saved examples from the 300-step run."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"running\": true,\n  \"timestamp\": \"2026-01-01T00:03:06Z\",\n  \"scenario\": \"overheating\",\n  \"sensors\": {\n    \"flue_temperature\": 317.94394416606116,\n    \"co_ppm\": 145.77350103171935,\n    \"oxygen_percent\": 10.188973967915269,\n    \"water_supply\": 76.67735426533865,\n    \"water_return\": 59.309975075128335,\n    \"temp_rate\": 9.795662648972154,\n    \"co_rate\": 7.942504823510774\n  },\n  \"ai\": {\n    \"state\": \"overheating\",\n    \"confidence\": 1,\n    \"probabilities\": {\n      \"oxygen_deficient\": 0,\n      \"overheating\": 1,\n      \"normal\": 0\n    }\n  },\n  \"control\": {\n    \"fan_speed\": 25,\n    \"damper_position\": 35,\n    \"action\": \"show_overheating\"\n  },\n  \"alerts\": [\n    {\n      \"timestamp\": \"2026-01-01T00:03:06Z\",\n      \"level\": \"critical\",\n      \"message\": \"Overheating detected\",\n      \"id\": \"337c8cfc-dd12-489f-bdfa-71c93642778f\",\n      \"code\": \"overheating_detected\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "Recovery",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/state",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "state"
+              ]
+            },
+            "description": "Read the cached snapshot. Render alerts by id and level. A technical failure pauses sampling and preserves the last completed reading. See saved examples from the 300-step run."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"running\": true,\n  \"timestamp\": \"2026-01-01T00:02:04Z\",\n  \"scenario\": \"recovery\",\n  \"sensors\": {\n    \"flue_temperature\": 186.04745088442883,\n    \"co_ppm\": 441.82965854629214,\n    \"oxygen_percent\": 5.130976114008386,\n    \"water_supply\": 60.68325267182811,\n    \"water_return\": 47.61871786478302,\n    \"temp_rate\": 8.730704221358536,\n    \"co_rate\": -69.50899820341436\n  },\n  \"ai\": {\n    \"state\": \"normal\",\n    \"confidence\": 1,\n    \"probabilities\": {\n      \"oxygen_deficient\": 0,\n      \"overheating\": 0,\n      \"normal\": 1\n    }\n  },\n  \"control\": {\n    \"fan_speed\": 50,\n    \"damper_position\": 50,\n    \"action\": \"return_to_normal\"\n  },\n  \"alerts\": [\n    {\n      \"timestamp\": \"2026-01-01T00:02:04Z\",\n      \"level\": \"info\",\n      \"message\": \"Returned to normal operation\",\n      \"id\": \"bcf097bb-0b55-4b36-bf22-59af9b22883e\",\n      \"code\": \"return_to_normal\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/history",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "history"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Latest 60 measurements",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/history?limit=60",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "history"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "60"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Start or resume",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/simulation/start",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "simulation",
+            "start"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Select normal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/scenario",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "scenario"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"scenario\": \"normal\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Select oxygen_deficiency",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/scenario",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "scenario"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"scenario\": \"oxygen_deficiency\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Select recovery",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/scenario",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "scenario"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"scenario\": \"recovery\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Select overheating",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/scenario",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "scenario"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"scenario\": \"overheating\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Pause",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/simulation/pause",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "simulation",
+            "pause"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Reset and clear shared history",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/simulation/reset",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "simulation",
+            "reset"
+          ]
+        }
+      }
+    }
+  ]
+}
