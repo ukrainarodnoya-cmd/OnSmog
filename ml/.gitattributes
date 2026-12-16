@@ -1,0 +1,5 @@
+# Preserve release bytes regardless of core.autocrlf.
+data/*.csv -text
+models/*.json -text
+models/*.onnx binary
+models/*.joblib binary

@@ -1,0 +1,124 @@
+{
+    "model_version": "1.0.0",
+    "dataset": {
+        "type": "synthetic",
+        "total_observations": 9000,
+        "total_episodes": 90,
+        "train_observations": 7200,
+        "test_observations": 1800,
+        "train_episodes": 72,
+        "test_episodes": 18,
+        "features": 7,
+        "classes": 3
+    },
+    "stable_test": {
+        "model_comparison": [
+            {
+                "Model": "Threshold Baseline",
+                "Accuracy": 1.0,
+                "Precision": 1.0,
+                "Recall": 1.0,
+                "F1-score": 1.0
+            },
+            {
+                "Model": "Random Forest",
+                "Accuracy": 1.0,
+                "Precision": 1.0,
+                "Recall": 1.0,
+                "F1-score": 1.0
+            }
+        ],
+        "confusion_matrix_class_order": [
+            "normal",
+            "oxygen_deficient",
+            "overheating"
+        ],
+        "confusion_matrices": {
+            "threshold_baseline": [
+                [
+                    600,
+                    0,
+                    0
+                ],
+                [
+                    0,
+                    600,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    600
+                ]
+            ],
+            "random_forest": [
+                [
+                    600,
+                    0,
+                    0
+                ],
+                [
+                    0,
+                    600,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    600
+                ]
+            ]
+        }
+    },
+    "transition_test": {
+        "observations": 600,
+        "disagreements": 6,
+        "agreement_rate": 0.99,
+        "prediction_stability": [
+            {
+                "Model": "Threshold Baseline",
+                "State changes": 4
+            },
+            {
+                "Model": "Random Forest",
+                "State changes": 10
+            }
+        ]
+    },
+    "onnx_verification": {
+        "results": [
+            {
+                "Dataset": "Stable test data",
+                "Observations": 1800,
+                "Raw agreement": 1.0,
+                "Resolved agreement": 1.0,
+                "Max probability difference": 4.76837158203125e-07,
+                "Probability validation": "Passed"
+            },
+            {
+                "Dataset": "Transition data",
+                "Observations": 600,
+                "Raw agreement": 0.9933333333333333,
+                "Resolved agreement": 1.0,
+                "Max probability difference": 4.76837158203125e-07,
+                "Probability validation": "Passed"
+            }
+        ],
+        "tie_tolerance": 1e-06,
+        "probability_tolerance": 1e-05,
+        "raw_label_mismatches": 4,
+        "resolved_label_mismatches": 0,
+        "single_vs_batch": {
+            "status": "passed",
+            "observations": 600,
+            "max_probability_difference": 0.0
+        }
+    },
+    "limitations": [
+        "Training data is entirely synthetic.",
+        "Stable operating profiles are clearly separated.",
+        "Random Forest superiority over baseline is not established.",
+        "Transition scenarios lack independent ground truth.",
+        "Real-world boiler accuracy and safety are not validated."
+    ]
+}

@@ -1,0 +1,70 @@
+{
+    "model_name": "OnSmog Random Forest",
+    "model_version": "1.0.0",
+    "model_type": "RandomForestClassifier",
+    "framework": "scikit-learn",
+    "format": "ONNX",
+    "opset_version": 17,
+    "input": {
+        "name": "float_input",
+        "dtype": "float32",
+        "shape": [
+            null,
+            7
+        ]
+    },
+    "outputs": {
+        "label": {
+            "name": "label",
+            "dtype": "string",
+            "shape": [
+                null
+            ]
+        },
+        "probabilities": {
+            "name": "probabilities",
+            "dtype": "float32",
+            "shape": [
+                null,
+                3
+            ]
+        }
+    },
+    "features": [
+        "flue_temperature",
+        "co_ppm",
+        "oxygen_percent",
+        "water_supply",
+        "water_return",
+        "temp_rate",
+        "co_rate"
+    ],
+    "classes": [
+        "normal",
+        "overheating",
+        "oxygen_deficient"
+    ],
+    "preprocessing": {
+        "scaling": false,
+        "normalization": false
+    },
+    "postprocessing": {
+        "tie_breaking": "first_class_within_tolerance",
+        "tie_tolerance": 1e-06
+    },
+    "training": {
+        "dataset_type": "synthetic",
+        "dataset_size": 9000,
+        "episodes": 90
+    },
+    "environment": {
+        "python": "3.13.7",
+        "numpy": "2.5.5",
+        "scipy": "1.17.0",
+        "scikit_learn": "1.8.0",
+        "joblib": "1.5.3",
+        "onnx": "1.23.2",
+        "skl2onnx": "1.21.0",
+        "onnxruntime": "1.32.0"
+    }
+}

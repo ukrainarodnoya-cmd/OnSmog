@@ -221,3 +221,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# OnSmog ML delivery archives
+/OnSmog_ML_*.zip
+
+# Local credentials and scratch files
+.env.*
+!.env.example
+credentials*.json
+secrets*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.tmp
+/ml/*.zip
